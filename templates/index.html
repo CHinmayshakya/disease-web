@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Disease Predictor System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-user-md"></i> Smart Disease Predictor System</h1>
+                <p>AI-Powered Disease Prediction using Machine Learning</p>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link active">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="/history" class="nav-link">
+                    <i class="fas fa-history"></i> History
+                </a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Patient Information Section -->
+            <section class="patient-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-user"></i> Patient Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="patientName">Patient Name *</label>
+                            <input type="text" id="patientName" placeholder="Enter patient name" required>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Symptoms Selection Section -->
+            <section class="symptoms-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-stethoscope"></i> Symptoms Selection</h2>
+                        <p class="subtitle">Please select at least 2 symptoms from the list below</p>
+                    </div>
+                    <div class="card-body">
+                        <!-- Search Box -->
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="symptomSearch" placeholder="Search symptoms...">
+                        </div>
+
+                        <!-- Selected Symptoms -->
+                        <div id="selectedSymptoms" class="selected-symptoms">
+                            <h3>Selected Symptoms:</h3>
+                            <div id="selectedList" class="selected-list">
+                                <p class="no-symptoms">No symptoms selected</p>
+                            </div>
+                        </div>
+
+                        <!-- Symptoms Grid -->
+                        <div class="symptoms-grid" id="symptomsGrid">
+                            {% for symptom in symptoms %}
+                            <div class="symptom-item" data-symptom="{{ symptom }}">
+                                <input type="checkbox" id="symptom_{{ loop.index }}" value="{{ symptom }}">
+                                <label for="symptom_{{ loop.index }}">
+                                    <span class="symptom-text">{{ symptom.replace('_', ' ').title() }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prediction Section -->
+            <section class="prediction-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-brain"></i> AI Disease Prediction</h2>
+                        <p class="subtitle">Choose an algorithm to predict the disease</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="algorithm-buttons">
+                            <button class="predict-btn decision-tree" data-algorithm="Decision Tree">
+                                <i class="fas fa-sitemap"></i>
+                                <span>Decision Tree</span>
+                                <small>Fast & Interpretable</small>
+                            </button>
+                            <button class="predict-btn random-forest" data-algorithm="Random Forest">
+                                <i class="fas fa-tree"></i>
+                                <span>Random Forest</span>
+                                <small>High Accuracy</small>
+                            </button>
+                            <button class="predict-btn knn" data-algorithm="KNN">
+                                <i class="fas fa-project-diagram"></i>
+                                <span>K-Nearest Neighbors</span>
+                                <small>Pattern Recognition</small>
+                            </button>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div id="results" class="results hidden">
+                            <div class="result-card">
+                                <div class="result-header">
+                                    <h3><i class="fas fa-diagnoses"></i> Prediction Results</h3>
+                                </div>
+                                <div class="result-content">
+                                    <div class="result-item">
+                                        <label>Predicted Disease:</label>
+                                        <span id="predictedDisease" class="disease-name"></span>
+                                    </div>
+                                    <div class="result-item">
+                                        <label>Algorithm Used:</label>
+                                        <span id="algorithmUsed"></span>
+                                    </div>
+                                    <div class="result-item">
+                                        <label>Accuracy:</label>
+                                        <span id="accuracy" class="accuracy-score"></span>
+                                    </div>
+                                    <div class="result-item">
+                                        <label>Selected Symptoms:</label>
+                                        <div id="resultSymptoms" class="result-symptoms"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p>Analyzing symptoms and predicting disease...</p>
+            </div>
+        </div>
+
+        <!-- Error Modal -->
+        <div id="errorModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+                    <button class="close-btn" id="closeError">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Smart Disease Predictor System. Powered by Machine Learning.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

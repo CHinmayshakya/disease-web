@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History - Smart Disease Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-user-md"></i> Smart Disease Predictor System</h1>
+                <p>AI-Powered Disease Prediction using Machine Learning</p>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="/history" class="nav-link active">
+                    <i class="fas fa-history"></i> History
+                </a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <section class="history-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> Prediction History</h2>
+                        <p class="subtitle">Recent disease predictions and results</p>
+                    </div>
+                    <div class="card-body">
+                        {% if records %}
+                        <div class="history-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-chart-line"></i>
+                                <div>
+                                    <span class="stat-number">{{ records|length }}</span>
+                                    <span class="stat-label">Total Predictions</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-users"></i>
+                                <div>
+                                    <span class="stat-number">{{ records|map(attribute='name')|list|unique|list|length }}</span>
+                                    <span class="stat-label">Unique Patients</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-brain"></i>
+                                <div>
+                                    <span class="stat-number">{{ records|map(attribute='algorithm')|list|unique|list|length }}</span>
+                                    <span class="stat-label">Algorithms Used</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filter Options -->
+                        <div class="filter-section">
+                            <div class="filter-group">
+                                <label for="algorithmFilter">Filter by Algorithm:</label>
+                                <select id="algorithmFilter" class="filter-select">
+                                    <option value="">All Algorithms</option>
+                                    <option value="DecisionTree">Decision Tree</option>
+                                    <option value="RandomForest">Random Forest</option>
+                                    <option value="KNearestNeighbour">K-Nearest Neighbors</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="patientFilter">Search Patient:</label>
+                                <input type="text" id="patientFilter" placeholder="Enter patient name..." class="filter-input">
+                            </div>
+                        </div>
+
+                        <!-- History Table -->
+                        <div class="history-table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th><i class="fas fa-user"></i> Patient Name</th>
+                                        <th><i class="fas fa-stethoscope"></i> Symptoms</th>
+                                        <th><i class="fas fa-diagnoses"></i> Predicted Disease</th>
+                                        <th><i class="fas fa-brain"></i> Algorithm</th>
+                                        <th><i class="fas fa-clock"></i> Date & Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    {% for record in records %}
+                                    <tr class="history-row" data-algorithm="{{ record.algorithm }}" data-patient="{{ record.name.lower() }}">
+                                        <td class="patient-name">
+                                            <div class="patient-info">
+                                                <i class="fas fa-user-circle"></i>
+                                                <span>{{ record.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="symptoms-cell">
+                                            <div class="symptoms-container">
+                                                {% set symptoms_list = record.symptoms.split(', ') %}
+                                                {% for symptom in symptoms_list[:3] %}
+                                                    <span class="symptom-tag">{{ symptom.replace('_', ' ').title() }}</span>
+                                                {% endfor %}
+                                                {% if symptoms_list|length > 3 %}
+                                                    <span class="more-symptoms" title="{{ record.symptoms }}">
+                                                        +{{ symptoms_list|length - 3 }} more
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="disease-cell">
+                                            <div class="disease-info">
+                                                <span class="disease-name">{{ record.disease }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="algorithm-cell">
+                                            <span class="algorithm-badge {{ record.algorithm|lower }}">
+                                                {% if record.algorithm == 'DecisionTree' %}
+                                                    <i class="fas fa-sitemap"></i> Decision Tree
+                                                {% elif record.algorithm == 'RandomForest' %}
+                                                    <i class="fas fa-tree"></i> Random Forest
+                                                {% elif record.algorithm == 'KNearestNeighbour' %}
+                                                    <i class="fas fa-project-diagram"></i> KNN
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td class="datetime-cell">
+                                            <div class="datetime-info">
+                                                <span class="datetime">{{ record.timestamp or 'N/A' }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Export Options -->
+                        <div class="export-section">
+                            <button class="export-btn" onclick="exportToCSV()">
+                                <i class="fas fa-download"></i>
+                                Export to CSV
+                            </button>
+                            <button class="clear-btn" onclick="clearHistory()">
+                                <i class="fas fa-trash"></i>
+                                Clear History
+                            </button>
+                        </div>
+
+                        {% else %}
+                        <!-- Empty State -->
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <h3>No Prediction History</h3>
+                            <p>Start making predictions to see your history here.</p>
+                            <a href="/" class="btn-primary">
+                                <i class="fas fa-plus"></i>
+                                Make Your First Prediction
+                            </a>
+                        </div>
+                        {% endif %}
+
+                        {% if error %}
+                        <div class="error-state">
+                            <div class="error-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h3>Error Loading History</h3>
+                            <p>{{ error }}</p>
+                            <button onclick="location.reload()" class="btn-secondary">
+                                <i class="fas fa-refresh"></i>
+                                Retry
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Smart Disease Predictor System. Powered by Machine Learning.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Filter functionality
+        document.getElementById('algorithmFilter').addEventListener('change', filterTable);
+        document.getElementById('patientFilter').addEventListener('input', filterTable);
+
+        function filterTable() {
+            const algorithmFilter = document.getElementById('algorithmFilter').value;
+            const patientFilter = document.getElementById('patientFilter').value.toLowerCase();
+            const rows = document.querySelectorAll('.history-row');
+
+            rows.forEach(row => {
+                const algorithm = row.getAttribute('data-algorithm');
+                const patient = row.getAttribute('data-patient');
+                
+                const algorithmMatch = !algorithmFilter || algorithm === algorithmFilter;
+                const patientMatch = !patientFilter || patient.includes(patientFilter);
+                
+                if (algorithmMatch && patientMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const table = document.querySelector('.history-table');
+            const rows = Array.from(table.querySelectorAll('tr'));
+            
+            let csvContent = '';
+            rows.forEach(row => {
+                const cells = Array.from(row.querySelectorAll('th, td'));
+                const rowData = cells.map(cell => {
+                    let text = cell.innerText.trim();
+                    return '"' + text.replace(/"/g, '""') + '"';
+                });
+                csvContent += rowData.join(',') + '\n';
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'prediction_history.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Clear history (placeholder - would need backend implementation)
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all prediction history? This action cannot be undone.')) {
+                // This would need to be implemented with a backend endpoint
+                alert('Clear history functionality would be implemented with backend support.');
+            }
+        }
+
+        // Add hover effects and animations
+        document.querySelectorAll('.history-row').forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(5px)';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+    </script>
+</body>
+</html>
